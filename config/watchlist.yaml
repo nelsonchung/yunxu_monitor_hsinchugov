@@ -1,0 +1,143 @@
+# 新竹縣政府施政追蹤清單 (Watchlist)
+# 系統會依據 unit_ids 擷取採購標案，並透過各施政項目的 keywords 自動歸類
+
+pcc:
+  api_base: "https://pcc-api.openfun.app/api"
+  unit_ids:
+    - id: "3.76.44"
+      name: "新竹縣政府"
+
+policies:
+  # === 一、五支箭重大產業與基礎建設 ===
+  - id: "arrow-ai-park"
+    name: "AI 智慧園區"
+    category: "五支箭"
+    department: "產業發展處"
+    keywords:
+      - "AI智慧園區"
+      - "AI 智慧園區"
+      - "AI產業願景館"
+      - "智慧園區"
+
+  - id: "arrow-science-park-3"
+    name: "科學園區三期（科三）"
+    category: "五支箭"
+    department: "產業發展處"
+    keywords:
+      - "科學園區三期"
+      - "竹科三期"
+      - "園區三期"
+
+  - id: "arrow-taizhi-park"
+    name: "台灣知識經濟旗艦園區（台知園區）"
+    category: "五支箭"
+    department: "產業發展處"
+    keywords:
+      - "台灣知識經濟旗艦園區"
+      - "臺灣知識經濟旗艦園區"
+      - "台知園區"
+      - "璞玉計畫"
+
+  - id: "arrow-incinerator"
+    name: "高效能垃圾熱處理設施（焚化爐）"
+    category: "五支箭"
+    department: "環境保護局"
+    keywords:
+      - "高效能垃圾熱處理"
+      - "焚化爐"
+      - "焚化廠"
+      - "垃圾熱處理"
+
+  - id: "arrow-biomed-corridor"
+    name: "產業與生醫廊帶配套"
+    category: "五支箭"
+    department: "產業發展處"
+    keywords:
+      - "生醫園區"
+      - "大矽谷"
+      - "台元科技"
+
+  # === 二、十大交通建設與軌道 ===
+  - id: "traffic-tai1-alt"
+    name: "台1線替代道路（新豐－新竹）新闢工程"
+    category: "十大交通建設"
+    department: "工務處"
+    keywords:
+      - "台1線替代道路"
+      - "臺1線替代道路"
+      - "武陵路斷頭橋"
+
+  - id: "traffic-jingguo-bridge"
+    name: "經國橋道路改善計畫"
+    category: "十大交通建設"
+    department: "工務處"
+    keywords:
+      - "經國橋"
+      - "經國大橋"
+
+  - id: "traffic-hukou-interchange"
+    name: "湖口交流道增設第二交流道"
+    category: "十大交通建設"
+    department: "工務處"
+    keywords:
+      - "湖口交流道"
+      - "第二交流道"
+
+  - id: "traffic-regional-roads"
+    name: "區域瓶頸與聯外道路改善（內灣/122縣道/褒忠路/東峰路）"
+    category: "十大交通建設"
+    department: "工務處"
+    keywords:
+      - "內灣地區聯外"
+      - "內灣聯外"
+      - "122線"
+      - "122縣道"
+      - "褒忠路"
+      - "東峰路"
+      - "台68"
+
+  - id: "traffic-mrt"
+    name: "大新竹大眾捷運系統路網"
+    category: "十大交通建設"
+    department: "交通處"
+    keywords:
+      - "大眾捷運"
+      - "竹竹捷運"
+      - "輕軌"
+      - "捷運路網"
+
+  # === 三、高中五大方案（教育升級） ===
+  - id: "edu-highschool-5"
+    name: "高中五大方案（竹北實驗高中/自強高工/六家/湖口/文興）"
+    category: "高中五大方案"
+    department: "教育局"
+    keywords:
+      - "高中五大方案"
+      - "竹北實驗高中"
+      - "自強高工"
+      - "六家高中"
+      - "湖口高中"
+      - "文興國中"
+      - "文興高中"
+
+  # === 四、智慧治理與民生建設 ===
+  - id: "smart-ai-governance"
+    name: "AI 智慧治理與智慧交控"
+    category: "智慧治理"
+    department: "行政處"
+    keywords:
+      - "智慧交控"
+      - "智慧守護之眼"
+      - "AI元年"
+      - "智慧城市"
+
+  - id: "civic-parks-pedestrian"
+    name: "共融公園與人行安全改善"
+    category: "民生建設"
+    department: "工務處"
+    keywords:
+      - "共融公園"
+      - "特色公園"
+      - "人行安全"
+      - "步道串連"
+      - "人行道改善"
