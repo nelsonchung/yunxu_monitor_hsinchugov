@@ -185,6 +185,20 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from yunxu_monitor.web import create_app
+
+    app = create_app(
+        db_path=Path(args.db),
+        config_path=Path(args.config),
+        snapshot_dir=Path(args.snapshot_dir),
+    )
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="yunxu-monitor",
@@ -216,6 +230,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_status = sub.add_parser("status", help="Show database summary counts")
     p_status.set_defaults(func=cmd_status)
+
+    p_serve = sub.add_parser("serve", help="Run FastAPI web dashboard")
+    p_serve.add_argument("--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
+    p_serve.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    p_serve.add_argument("--snapshot-dir", default=str(DEFAULT_SNAPSHOT_DIR), help="Snapshot directory for /api/sync")
+    p_serve.set_defaults(func=cmd_serve)
 
     return parser
 

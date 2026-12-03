@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}搜尋結果 - 新竹縣施政進度追蹤{% endblock %}
+{% block content %}
+<p><a href="/">← 返回總覽看板</a></p>
+
+<div class="card">
+  <h2>搜尋標案與縣府新聞</h2>
+  <form class="filters" method="get" action="/search">
+    <input type="text" name="q" value="{{ q }}" placeholder="輸入關鍵字（如：經國橋、122線、AI、學校）" style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; min-width:280px;" />
+    <label style="font-size:0.9rem;">
+      <input type="checkbox" name="failed_only" value="true" {% if failed_only %}checked{% endif %} /> 只看無法決標（流標）
+    </label>
+    <button type="submit" class="btn">查詢</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>標案結果（{{ tenders | length }} 筆）</h2>
+  {% if tenders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>公告日期</th><th>類型</th><th>承辦單位</th><th>對應施政</th><th>標案名稱</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tenders %}
+        <tr>
+          <td style="white-space:nowrap">{{ t.announced_date }}</td>
+          <td>
+            {% if "無法決標" in t.tender_type %}
+              <span class="badge badge-danger">{{ t.tender_type }}</span>
+            {% elif "決標" in t.tender_type %}
+              <span class="badge badge-ok">{{ t.tender_type }}</span>
+            {% else %}
+              <span class="badge badge-info">{{ t.tender_type }}</span>
+            {% endif %}
+          </td>
+          <td>{{ t.dept_name or "—" }}</td>
+          <td>
+            {% if t.policy_id %}
+              <a href="/policies/{{ t.policy_id }}">{{ t.policy_name }}</a>
+            {% else %}
+              <span class="muted">未歸類</span>
+            {% endif %}
+          </td>
+          <td><a href="{{ t.source_url }}" target="_blank">{{ t.title }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">查無符合條件的標案。</div>
+  {% endif %}
+</div>
+
+{% if q %}
+<div class="card">
+  <h2>縣府新聞／公告結果（{{ news | length }} 筆）</h2>
+  {% if news %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>發布日期</th><th>來源</th><th>標題與摘要</th></tr>
+      </thead>
+      <tbody>
+        {% for n in news %}
+        <tr>
+          <td style="white-space:nowrap">{{ n.published_date }}</td>
+          <td><span class="badge badge-info">{{ n.feed_name or n.feed_id }}</span></td>
+          <td>
+            <a href="{{ n.source_url }}" target="_blank"><strong>{{ n.title }}</strong></a>
+            {% if n.summary and n.summary != n.title %}
+              <div class="muted">{{ n.summary }}</div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">查無符合條件的新聞或公告。</div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

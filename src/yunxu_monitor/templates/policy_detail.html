@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.name }} - 新竹縣施政進度追蹤{% endblock %}
+{% block content %}
+<p><a href="/">← 返回總覽看板</a></p>
+
+<div class="card">
+  <h2>
+    <span>{{ policy.name }}</span>
+    <span class="badge badge-info">{{ policy.category }}</span>
+  </h2>
+  <p class="muted">
+    主責局處：<strong>{{ policy.department or "—" }}</strong> ｜
+    目前階段：<strong>{{ policy.stage }}</strong> ｜
+    關聯標案：<strong>{{ policy.tender_count }}</strong> 筆（流標 {{ policy.failed_count }} 筆）｜
+    關聯新聞：<strong>{{ policy.news_count }}</strong> 筆 ｜
+    最後更新：<strong>{{ policy.last_event_at or "—" }}</strong>
+  </p>
+  <div style="margin-top:8px;">
+    <span class="muted">追蹤關鍵字：</span>
+    {% for kw in policy.keywords %}
+      <span class="badge">{{ kw }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>整合事件時間軸（採購標案 ＋ 縣府新聞／公告）</h2>
+  {% if timeline %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>日期</th><th>來源</th><th>類型 / 階段</th><th>內容</th><th>命中關鍵字</th></tr>
+      </thead>
+      <tbody>
+        {% for ev in timeline %}
+        <tr>
+          <td style="white-space:nowrap">{{ ev.date }}</td>
+          <td>
+            {% if ev.source_type == "news" %}
+              <span class="badge badge-info">縣府新聞</span>
+            {% else %}
+              <span class="badge">採購標案</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if ev.is_failed %}
+              <span class="badge badge-danger">{{ ev.badge }}</span>
+            {% elif ev.is_milestone %}
+              <span class="badge badge-ok">{{ ev.badge }}</span>
+            {% else %}
+              <span class="badge">{{ ev.badge }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ ev.source_url }}" target="_blank"><strong>{{ ev.title }}</strong></a>
+            <div class="muted">{{ ev.subtitle }}</div>
+            {% if ev.summary and ev.summary != ev.title %}
+              <div style="margin-top:4px; font-size:0.86rem;">{{ ev.summary }}</div>
+            {% endif %}
+          </td>
+          <td><code>{{ ev.matched_keyword or "—" }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">此施政項目目前尚無標案或縣府新聞紀錄。</div>
+  {% endif %}
+</div>
+{% endblock %}

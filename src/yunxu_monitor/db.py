@@ -540,3 +540,145 @@ class MonitorDB:
             """,
             (limit,),
         ).fetchall()
+
+    def get_policy(self, policy_id: str) -> sqlite3.Row | None:
+        return self.conn.execute(
+            """
+            SELECT
+                p.id, p.name, p.category, p.department, p.keywords_json, p.stage,
+                p.progress_pct, p.target_date, p.latest_summary, p.last_event_at,
+                (SELECT COUNT(*) FROM tenders t WHERE t.policy_id = p.id) AS tender_count,
+                (SELECT COUNT(*) FROM tenders t WHERE t.policy_id = p.id AND t.tender_type LIKE '%無法決標%') AS failed_count,
+                (SELECT COUNT(*) FROM gov_news n WHERE n.policy_id = p.id) AS news_count
+            FROM policies p
+            WHERE p.id = ?
+            """,
+            (policy_id,),
+        ).fetchone()
+
+    def get_policy_timeline(self, policy_id: str, limit: int = 100) -> list[dict[str, Any]]:
+        """Merge tenders and gov_news for a single policy sorted by date DESC."""
+        tenders = self.conn.execute(
+            """
+            SELECT announced_date, tender_type, title, dept_name, job_number,
+                   budget_amount, award_amount, source_url, matched_keyword, inferred_stage
+            FROM tenders
+            WHERE policy_id = ?
+            ORDER BY announced_date DESC, id DESC
+            LIMIT ?
+            """,
+            (policy_id, limit),
+        ).fetchall()
+
+        news = self.conn.execute(
+            """
+            SELECT published_date, feed_name, title, writer, summary,
+                   extracted_progress, extracted_target_date, is_milestone,
+                   source_url, matched_keyword, inferred_stage
+            FROM gov_news
+            WHERE policy_id = ?
+            ORDER BY published_date DESC, id DESC
+            LIMIT ?
+            """,
+            (policy_id, limit),
+        ).fetchall()
+
+        events: list[dict[str, Any]] = []
+        for t in tenders:
+            events.append(
+                {
+                    "date": t["announced_date"],
+                    "source_type": "tender",
+                    "badge": t["tender_type"] or "標案",
+                    "stage": t["inferred_stage"] or "",
+                    "title": t["title"],
+                    "subtitle": f"承辦：{t['dept_name'] or '—'}｜案號：{t['job_number']}",
+                    "summary": "",
+                    "source_url": t["source_url"],
+                    "matched_keyword": t["matched_keyword"],
+                    "is_failed": "無法決標" in (t["tender_type"] or ""),
+                    "is_milestone": "決標公告" in (t["tender_type"] or "") and "無法決標" not in (t["tender_type"] or ""),
+                }
+            )
+        for n in news:
+            events.append(
+                {
+                    "date": n["published_date"],
+                    "source_type": "news",
+                    "badge": n["feed_name"] or "縣府新聞",
+                    "stage": n["inferred_stage"] or "",
+                    "title": n["title"],
+                    "subtitle": f"發布：{n['writer'] or '新竹縣政府'}",
+                    "summary": n["summary"] or "",
+                    "source_url": n["source_url"],
+                    "matched_keyword": n["matched_keyword"],
+                    "is_failed": False,
+                    "is_milestone": bool(n["is_milestone"]),
+                }
+            )
+
+        events.sort(key=lambda e: e["date"] or "", reverse=True)
+        return events[:limit]
+
+    def search_tenders(
+        self,
+        q: str | None = None,
+        policy_id: str | None = None,
+        failed_only: bool = False,
+        limit: int = 50,
+    ) -> list[sqlite3.Row]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if q:
+            clauses.append("(t.title LIKE ? OR t.dept_name LIKE ? OR t.job_number LIKE ?)")
+            like = f"%{q}%"
+            params.extend([like, like, like])
+        if policy_id:
+            clauses.append("t.policy_id = ?")
+            params.append(policy_id)
+        if failed_only:
+            clauses.append("t.tender_type LIKE '%無法決標%'")
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+        return self.conn.execute(
+            f"""
+            SELECT t.*, p.name AS policy_name
+            FROM tenders t
+            LEFT JOIN policies p ON p.id = t.policy_id
+            {where_sql}
+            ORDER BY t.announced_date DESC, t.id DESC
+            LIMIT ?
+            """,
+            params,
+        ).fetchall()
+
+    def search_news(
+        self,
+        q: str | None = None,
+        policy_id: str | None = None,
+        limit: int = 50,
+    ) -> list[sqlite3.Row]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if q:
+            clauses.append("(n.title LIKE ? OR n.body_text LIKE ? OR n.writer LIKE ?)")
+            like = f"%{q}%"
+            params.extend([like, like, like])
+        if policy_id:
+            clauses.append("n.policy_id = ?")
+            params.append(policy_id)
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+        return self.conn.execute(
+            f"""
+            SELECT n.*, p.name AS policy_name
+            FROM gov_news n
+            LEFT JOIN policies p ON p.id = n.policy_id
+            {where_sql}
+            ORDER BY n.published_date DESC, n.id DESC
+            LIMIT ?
+            """,
+            params,
+        ).fetchall()

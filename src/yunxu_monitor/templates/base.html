@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}新竹縣政府施政進度追蹤儀表板{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header a { color: #fff; text-decoration: none; }
+    .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.92rem; }
+    .nav-links a { color: #cbd5e1; }
+    .nav-links a:hover { color: #fff; }
+    .search-form { display: flex; gap: 6px; }
+    .search-form input {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 0.9rem;
+      min-width: 190px;
+    }
+    .search-form button, .btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover, .search-form button:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    main { max-width: 1240px; margin: 24px auto; padding: 0 20px 48px; }
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 0.85rem; color: var(--muted); }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    h2 { margin: 0 0 14px; font-size: 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 0.83rem; }
+    tr:hover td { background: #f8fafc; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-info { background: #eff6ff; color: var(--primary); }
+    .alert-box {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .alert-high { background: var(--danger-bg); border-left: 4px solid var(--danger); }
+    .alert-info { background: var(--ok-bg); border-left: 4px solid var(--ok); }
+    .alert-med { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-size: 0.88rem; }
+    .table-wrap { overflow-x: auto; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    #sync-status { font-size: 0.85rem; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><a href="/">📊 新竹縣施政進度追蹤儀表板</a></div>
+    <div class="nav-links">
+      <a href="/">總覽看板</a>
+      <a href="/search?failed_only=true">流標清單</a>
+      <a href="/docs" target="_blank">API 文件</a>
+      <button type="button" class="btn" id="sync-btn" onclick="triggerSync()">立即同步</button>
+      <span id="sync-status"></span>
+    </div>
+    <form class="search-form" action="/search" method="get">
+      <input type="text" name="q" placeholder="搜尋標案或縣府新聞..." value="{{ q | default('') }}" />
+      <button type="submit">搜尋</button>
+    </form>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    async function triggerSync() {
+      const btn = document.getElementById('sync-btn');
+      const status = document.getElementById('sync-status');
+      btn.disabled = true;
+      status.textContent = '同步中...';
+      try {
+        const res = await fetch('/api/sync?pages=1', { method: 'POST' });
+        const data = await res.json();
+        status.textContent = `完成（新增標案 ${data.tenders_new}、新聞 ${data.news_new}）`;
+        setTimeout(() => location.reload(), 900);
+      } catch (e) {
+        status.textContent = '同步失敗';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

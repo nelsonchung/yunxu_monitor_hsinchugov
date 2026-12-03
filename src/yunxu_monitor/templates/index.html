@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-kpi">
+  <div class="card" style="margin-bottom:0">
+    <div class="kpi-label">累計收錄標案公告</div>
+    <div class="kpi-value">{{ stats.total_tenders }}</div>
+    <div class="kpi-sub">命中追蹤施政：{{ stats.matched_tenders }} 筆</div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="kpi-label">縣府新聞與一般公告</div>
+    <div class="kpi-value">{{ stats.total_news }}</div>
+    <div class="kpi-sub">命中追蹤施政：{{ stats.matched_news }} 筆</div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="kpi-label">追蹤施政項目</div>
+    <div class="kpi-value">{{ stats.active_policies }} / {{ stats.total_policies }}</div>
+    <div class="kpi-sub">有公開進度紀錄 / 總列管項目</div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="kpi-label">無法決標（流標）</div>
+    <div class="kpi-value" style="color: var(--danger);">{{ stats.failed_tenders }}</div>
+    <div class="kpi-sub">高風險連續流標施政：{{ high_alerts | length }} 項</div>
+  </div>
+</div>
+
+{% if high_alerts or milestones %}
+<div class="card">
+  <h2>異常告警與近期里程碑</h2>
+  {% for a in high_alerts %}
+    <div class="alert-box alert-high">
+      <strong>🔴 [連續流標] <a href="/policies/{{ a.policy_id }}">{{ a.policy_name }}</a></strong>：{{ a.message }}
+    </div>
+  {% endfor %}
+  {% for m in milestones %}
+    <div class="alert-box alert-info">
+      <strong>🟢 [里程碑] <a href="/policies/{{ m.policy_id }}">{{ m.policy_name }}</a></strong>：{{ m.message }}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>
+    <span>追蹤施政狀態總表</span>
+    <span class="muted">點擊項目名稱可檢視完整標案＋新聞時間軸</span>
+  </h2>
+  <form class="filters" method="get" action="/">
+    <select name="category" onchange="this.form.submit()">
+      <option value="">全部分類</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <select name="stage" onchange="this.form.submit()">
+      <option value="">全部階段</option>
+      {% for st in stages %}
+        <option value="{{ st }}" {% if st == selected_stage %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    {% if selected_category or selected_stage %}
+      <a class="btn btn-outline" href="/">清除篩選</a>
+    {% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>分類</th>
+          <th>施政項目</th>
+          <th>主責局處</th>
+          <th>最新階段</th>
+          <th>進度 / 期程</th>
+          <th>標案</th>
+          <th>新聞</th>
+          <th>流標</th>
+          <th>最後更新</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td><span class="badge">{{ p.category }}</span></td>
+          <td><a href="/policies/{{ p.id }}"><strong>{{ p.name }}</strong></a></td>
+          <td>{{ p.department or "—" }}</td>
+          <td>
+            {% if "流標" in p.stage %}
+              <span class="badge badge-danger">{{ p.stage }}</span>
+            {% elif "決標" in p.stage or "完工" in p.stage %}
+              <span class="badge badge-ok">{{ p.stage }}</span>
+            {% elif "招標" in p.stage or "新聞" in p.stage %}
+              <span class="badge badge-info">{{ p.stage }}</span>
+            {% else %}
+              <span class="badge">{{ p.stage }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if p.progress_pct is not none %}{{ "%.1f"|format(p.progress_pct) }}%{% endif %}
+            {% if p.progress_pct is not none and p.target_date %} / {% endif %}
+            {% if p.target_date %}{{ p.target_date }}{% endif %}
+            {% if p.progress_pct is none and not p.target_date %}—{% endif %}
+          </td>
+          <td>{{ p.tender_count }}</td>
+          <td>{{ p.news_count }}</td>
+          <td>
+            {% if p.failed_count >= 2 %}
+              <span class="badge badge-danger">{{ p.failed_count }}</span>
+            {% else %}
+              {{ p.failed_count }}
+            {% endif %}
+          </td>
+          <td class="muted">{{ p.last_event_at or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>最新命中之縣府新聞／公告</h2>
+  {% if recent_news %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>日期</th><th>對應施政</th><th>來源</th><th>標題與摘要</th></tr>
+      </thead>
+      <tbody>
+        {% for n in recent_news %}
+        <tr>
+          <td style="white-space:nowrap">{{ n.published_date }}</td>
+          <td><a href="/policies/{{ n.policy_id }}">{{ n.policy_name }}</a></td>
+          <td><span class="badge badge-info">{{ n.feed_name or n.feed_id }}</span></td>
+          <td>
+            <a href="{{ n.source_url }}" target="_blank"><strong>{{ n.title }}</strong></a>
+            {% if n.summary and n.summary != n.title %}
+              <div class="muted" style="margin-top:4px">{{ n.summary }}</div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">目前尚無命中追蹤施政的縣府新聞或一般公告。</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>最新命中之採購標案動態</h2>
+  {% if recent_tenders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>公告日期</th><th>對應施政</th><th>類型</th><th>承辦單位</th><th>標案名稱</th></tr>
+      </thead>
+      <tbody>
+        {% for t in recent_tenders %}
+        <tr>
+          <td style="white-space:nowrap">{{ t.announced_date }}</td>
+          <td><a href="/policies/{{ t.policy_id }}">{{ t.policy_name }}</a></td>
+          <td>
+            {% if "無法決標" in t.tender_type %}
+              <span class="badge badge-danger">{{ t.tender_type }}</span>
+            {% elif "決標" in t.tender_type %}
+              <span class="badge badge-ok">{{ t.tender_type }}</span>
+            {% else %}
+              <span class="badge badge-info">{{ t.tender_type }}</span>
+            {% endif %}
+          </td>
+          <td>{{ t.dept_name or "—" }}</td>
+          <td><a href="{{ t.source_url }}" target="_blank">{{ t.title }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">尚無命中標案。</div>
+  {% endif %}
+</div>
+{% endblock %}

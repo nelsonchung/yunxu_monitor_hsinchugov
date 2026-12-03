@@ -18,6 +18,9 @@ python3 -m venv .venv
 # 產出近 90 天施政進度 Markdown 報告（輸出至 reports/YYYY-MM-DD.md）
 .venv/bin/yunxu-monitor report --days 90
 
+# 啟動 FastAPI 網頁儀表板（http://<樹莓派IP>:8000）
+.venv/bin/yunxu-monitor serve --host 0.0.0.0 --port 8000
+
 # 執行單元測試
 .venv/bin/pytest -v
 ```
@@ -37,3 +40,4 @@ python3 -m venv .venv
 * [03 - 施政追蹤系統架構設計](./docs/03-system-architecture.md)：Raspberry Pi 4 運行架構、資料模型、異常偵測規則與 Phase 1–3 實作路線圖。
 * [04 - Phase 1 技術評估與選型](./docs/04-phase1-tech-stack.md)：Phase 1 技術棧評估、選型原則與專案目錄結構。
 * [05 - Phase 2 設計文件](./docs/05-phase2-design.md)：新竹縣政府官網 OpenData JSON 整合、雙軌分析引擎（規則 + 選配 LLM）與異常告警。
+* [06 - Phase 3 FastAPI 儀表板設計](./docs/06-phase3-dashboard.md)：原生 FastAPI 網頁看板、單一施政時間軸與 REST API 說明。
