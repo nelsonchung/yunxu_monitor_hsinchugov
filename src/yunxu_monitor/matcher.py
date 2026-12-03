@@ -28,11 +28,18 @@ def infer_stage_from_tender_type(tender_type: str) -> str:
     return "公告更新"
 
 
-def match_policy(title: str, policies: list[PolicyConfig], tender_type: str = "") -> MatchResult:
-    """Match a tender title against policy watchlist keywords (case-insensitive)."""
+def match_policy(
+    title: str,
+    policies: list[PolicyConfig],
+    tender_type: str = "",
+    body_text: str = "",
+) -> MatchResult:
+    """Match a tender/news title (and optional body) against policy watchlist keywords."""
     normalized_title = (title or "").lower()
-    stage = infer_stage_from_tender_type(tender_type)
+    normalized_body = (body_text or "").lower()
+    stage = infer_stage_from_tender_type(tender_type) if tender_type else "新聞動態"
 
+    # Priority 1: match in title
     for policy in policies:
         for kw in policy.keywords:
             if kw and kw.lower() in normalized_title:
@@ -41,5 +48,16 @@ def match_policy(title: str, policies: list[PolicyConfig], tender_type: str = ""
                     matched_keyword=kw,
                     inferred_stage=stage,
                 )
+
+    # Priority 2: match in body_text (for government press releases / announcements)
+    if normalized_body:
+        for policy in policies:
+            for kw in policy.keywords:
+                if kw and kw.lower() in normalized_body:
+                    return MatchResult(
+                        policy_id=policy.id,
+                        matched_keyword=kw,
+                        inferred_stage=stage,
+                    )
 
     return MatchResult(policy_id=None, matched_keyword=None, inferred_stage=stage)

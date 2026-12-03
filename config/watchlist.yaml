@@ -7,6 +7,19 @@ pcc:
     - id: "3.76.44"
       name: "新竹縣政府"
 
+gov_news:
+  feeds:
+    - id: "hsinchu-news"
+      name: "新竹縣政府-縣府新聞"
+      url: "https://www.hsinchu.gov.tw/OpenData.aspx?SN=704FC0B2EE7500E4"
+    - id: "hsinchu-announcements"
+      name: "新竹縣政府-一般公告"
+      url: "https://www.hsinchu.gov.tw/OpenData.aspx?SN=34EEE15E9B7590A3"
+
+anomaly:
+  stale_days: 90
+  repeated_failed_threshold: 2
+
 policies:
   # === 一、五支箭重大產業與基礎建設 ===
   - id: "arrow-ai-park"

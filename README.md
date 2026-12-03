@@ -36,3 +36,4 @@ python3 -m venv .venv
 * [02 - 查詢管道與開放資料來源](./docs/02-data-sources-and-apis.md)：政府採購標案 API (`pcc-api.openfun.app`)、縣府官網、縣議會、開放資料平臺與中央審議系統。
 * [03 - 施政追蹤系統架構設計](./docs/03-system-architecture.md)：Raspberry Pi 4 運行架構、資料模型、異常偵測規則與 Phase 1–3 實作路線圖。
 * [04 - Phase 1 技術評估與選型](./docs/04-phase1-tech-stack.md)：Phase 1 技術棧評估、選型原則與專案目錄結構。
+* [05 - Phase 2 設計文件](./docs/05-phase2-design.md)：新竹縣政府官網 OpenData JSON 整合、雙軌分析引擎（規則 + 選配 LLM）與異常告警。

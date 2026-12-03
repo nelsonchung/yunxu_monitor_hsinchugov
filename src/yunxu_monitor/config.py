@@ -21,6 +21,19 @@ class UnitConfig:
 
 
 @dataclass(frozen=True)
+class NewsFeedConfig:
+    id: str
+    name: str
+    url: str
+
+
+@dataclass(frozen=True)
+class AnomalyConfig:
+    stale_days: int = 90
+    repeated_failed_threshold: int = 2
+
+
+@dataclass(frozen=True)
 class PolicyConfig:
     id: str
     name: str
@@ -33,6 +46,8 @@ class PolicyConfig:
 class AppConfig:
     pcc_api_base: str
     units: list[UnitConfig]
+    news_feeds: list[NewsFeedConfig]
+    anomaly: AnomalyConfig
     policies: list[PolicyConfig]
 
 
@@ -49,6 +64,22 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> AppConfig:
         for item in pcc_section.get("unit_ids", [])
     ]
 
+    news_section = raw.get("gov_news", {})
+    news_feeds = [
+        NewsFeedConfig(
+            id=str(item["id"]),
+            name=str(item.get("name", item["id"])),
+            url=str(item["url"]),
+        )
+        for item in news_section.get("feeds", [])
+    ]
+
+    anomaly_section = raw.get("anomaly", {})
+    anomaly = AnomalyConfig(
+        stale_days=int(anomaly_section.get("stale_days", 90)),
+        repeated_failed_threshold=int(anomaly_section.get("repeated_failed_threshold", 2)),
+    )
+
     policies = [
         PolicyConfig(
             id=str(item["id"]),
@@ -60,4 +91,10 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> AppConfig:
         for item in raw.get("policies", [])
     ]
 
-    return AppConfig(pcc_api_base=api_base, units=units, policies=policies)
+    return AppConfig(
+        pcc_api_base=api_base,
+        units=units,
+        news_feeds=news_feeds,
+        anomaly=anomaly,
+        policies=policies,
+    )
